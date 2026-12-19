@@ -4,12 +4,17 @@ import SwiftUI
 ///
 /// 행마다 코스 이름·지역·모드(연습/실전)·제한 시간을 보여 주고,
 /// [오프라인 저장] 버튼 또는 「저장됨」 배지를 표시합니다.
+///
+/// 기기 역할(`DeviceRole`)에 따라 앞에 보이는 기능이 다름
+/// - iPad(코스 제작·답사): 행마다 [현장 답사] 버튼과 답사 핀 수
+/// - iPhone(선수): 행을 누르면 바로 연습·실전 지도, 답사·순위는 길게 누르기 메뉴
 struct CourseListView: View {
     @EnvironmentObject private var manager: OfflineCourseManager
     @EnvironmentObject private var race: RaceSessionManager
     @State private var showSettings = false
     @State private var errorMessage: String?
-    @State private var path: [OTCourse] = []
+    @State private var path: [AppRoute] = []
+    private let role = DeviceRole.current
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -53,30 +58,46 @@ struct CourseListView: View {
                         ContentUnavailableView("코스가 없습니다", systemImage: "map", description: Text("아래로 당겨 새로고침하세요."))
                     }
                     ForEach(manager.allCourses) { course in
-                        NavigationLink(value: course) {
+                        NavigationLink(value: AppRoute.map(course)) {
                             CourseRow(
                                 course: course,
+                                role: role,
                                 isSaved: manager.isSavedOffline(course.id),
                                 isSaving: manager.savingIds.contains(course.id),
-                                onSave: { save(course) }
+                                onSave: { save(course) },
+                                onSurvey: { path.append(.survey(course)) }
                             )
                         }
                         .swipeActions {
                             if manager.isSavedOffline(course.id) {
                                 Button("저장 삭제", role: .destructive) { manager.deleteOffline(course.id) }
                             }
+                            Button("순위") { path.append(.leaderboard(course)) }
+                                .tint(.yellow)
+                        }
+                        .contextMenu {
+                            Button { path.append(.map(course)) } label: { Label("코스 지도", systemImage: "map") }
+                            Button { path.append(.leaderboard(course)) } label: { Label("순위", systemImage: "trophy") }
+                            Button { path.append(.survey(course)) } label: {
+                                Label(role == .builder ? "현장 답사" : "현장 답사 (iPad 권장)", systemImage: "mappin.and.ellipse")
+                            }
                         }
                     }
                 } header: {
                     HStack {
-                        Text("공개 코스")
+                        Text(role == .builder ? "공개 코스 · 코스 제작·현장 답사" : "공개 코스")
                         if manager.isLoading { ProgressView().controlSize(.small) }
                     }
                 }
             }
             .navigationTitle("OT Runner")
-            .navigationDestination(for: OTCourse.self) { course in
-                CourseMapView(course: course)
+            .navigationDestination(for: AppRoute.self) { route in
+                switch route {
+                case .map(let course): CourseMapView(course: course)
+                case .survey(let course): FieldSurveyView(course: course)
+                case .leaderboard(let course): LeaderboardView(course: course)
+                case .replay(let courseId, let sessionId): RouteReplayView(courseId: courseId, sessionId: sessionId)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -92,10 +113,19 @@ struct CourseListView: View {
                 race.loadPending()
                 await manager.refresh()
                 #if DEBUG
-                // 시뮬레이터 화면 점검용: 실행 인자 `-OTOpenCourse <코스 id>`로 그 코스 지도를 바로 엶 (디버그 빌드만)
-                if let id = UserDefaults.standard.string(forKey: "OTOpenCourse"),
+                // 시뮬레이터 화면 점검용 (디버그 빌드만)
+                // `-OTOpenCourse <코스 id>`로 그 코스 지도를 바로 엶. `-OTScreen survey|leaderboard|replay`를 더하면 그 화면
+                if path.isEmpty, let id = UserDefaults.standard.string(forKey: "OTOpenCourse"),
                    let course = manager.allCourses.first(where: { $0.id == id }) {
-                    path = [course]
+                    switch UserDefaults.standard.string(forKey: "OTScreen") {
+                    case "survey": path = [.survey(course)]
+                    case "leaderboard": path = [.leaderboard(course)]
+                    case "replay":
+                        if let s = race.finishedSessions(courseId: id).first {
+                            path = [.leaderboard(course), .replay(courseId: id, sessionId: s.id)]
+                        }
+                    default: path = [.map(course)]
+                    }
                 }
                 #endif
             }
@@ -124,9 +154,16 @@ struct CourseListView: View {
 /// 코스 한 줄
 private struct CourseRow: View {
     let course: OTCourse
+    let role: DeviceRole
     let isSaved: Bool
     let isSaving: Bool
     let onSave: () -> Void
+    let onSurvey: () -> Void
+
+    /// 이 코스 지도 버전의 답사 핀 (전체, 미전송)
+    private var surveyCounts: (total: Int, pending: Int) {
+        FieldSurveyManager.counts(versionId: course.resolvedVersionId ?? "course-\(course.id)")
+    }
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -148,8 +185,22 @@ private struct CourseRow: View {
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
+                if role == .builder, surveyCounts.total > 0 {
+                    Label("답사 핀 \(surveyCounts.total)개 · 미전송 \(surveyCounts.pending)개", systemImage: "mappin.and.ellipse")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
             }
             Spacer()
+            if role == .builder {
+                Button(action: onSurvey) {
+                    Label("현장 답사", systemImage: "mappin.and.ellipse")
+                        .font(.caption.bold())
+                }
+                // List 행 전체 탭(지도 열기)과 겹치지 않게 버튼만 따로 눌리도록
+                .buttonStyle(.bordered)
+                .tint(.orange)
+            }
             if isSaved {
                 Label("저장됨", systemImage: "checkmark.circle.fill")
                     .font(.caption.bold())

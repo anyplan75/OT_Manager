@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		044B90511FA15F17CF564D8C /* ARControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675C20D053A935A07DFABAA2 /* ARControlView.swift */; };
+		1435AAF8AC1A476B6682F769 /* FieldSurveyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CEBEC38D8894512D81516EC /* FieldSurveyView.swift */; };
 		165548132034EF861CA5615F /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = F7981A2E67765B3B2F000022 /* MapLibre */; };
 		1E4DF6CDF9985F0AD4E170B1 /* LocationTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96B0082F3A5141DC6338E9C /* LocationTracker.swift */; };
 		299D5101741EE0AB1B78207C /* OTRunnerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00CA820D0DABB329C22E5F /* OTRunnerApp.swift */; };
@@ -16,21 +17,34 @@
 		3AFB18B6FC9731273FCD02D0 /* CourseListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB5D24C61BB6E1E4C7C7CD4 /* CourseListView.swift */; };
 		3C661B285872C265BAADD286 /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F59EB6B1B62135C2737599F9 /* SupabaseConfig.swift */; };
 		51F00888FA10FF6657C7FDE4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF32A7C78D08E6A03DBC4E28 /* SettingsView.swift */; };
+		647213CE022DA51F7597B8FF /* RouteReplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0252E78C258F64EE83CA903E /* RouteReplayView.swift */; };
+		75E947FBEE2F24E1733E61BF /* LeaderboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40818D7065E2997FF86E05EA /* LeaderboardView.swift */; };
 		82B7CD5246DC12968C7E8E3A /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 278D3B0E334107778922C282 /* Supabase */; };
+		87AB8B5BB270F19FB194398C /* AppRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE9F4E71B58C26B30505C8E /* AppRoute.swift */; };
+		89A81B45E2D6FDDB77308F1E /* MapLibreMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEAE3AB3E6392C1968A30F31 /* MapLibreMapView.swift */; };
 		98576804142F84172BA35C8C /* CourseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE291D5F61D23A4434904513 /* CourseModels.swift */; };
+		AEB34563CAE188B505D2795F /* FieldSurveyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0749925D31A0FD630D67FF6 /* FieldSurveyManager.swift */; };
+		DC1EA057C03ABCF8014BCE3F /* LeaderboardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B7A4023230980507B7730BE /* LeaderboardService.swift */; };
 		DF49FB2ECE9EC228CC566D8B /* RaceSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58DB72C1E031020702D48FC1 /* RaceSummaryView.swift */; };
 		DFE9CDB3E6625D0E977D0A67 /* RaceSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E8D7BB5FA6013FB57374879 /* RaceSessionManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0252E78C258F64EE83CA903E /* RouteReplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteReplayView.swift; sourceTree = "<group>"; };
 		06E21FA4AF3D00A75917EBAD /* OTRunner.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OTRunner.xcconfig; sourceTree = "<group>"; };
 		19CC3EDD587663FF9A966260 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		28A17D5601522424DC715170 /* OfflineCourseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineCourseManager.swift; sourceTree = "<group>"; };
 		3E8D7BB5FA6013FB57374879 /* RaceSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSessionManager.swift; sourceTree = "<group>"; };
+		40818D7065E2997FF86E05EA /* LeaderboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardView.swift; sourceTree = "<group>"; };
+		4B7A4023230980507B7730BE /* LeaderboardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardService.swift; sourceTree = "<group>"; };
+		4EE9F4E71B58C26B30505C8E /* AppRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRoute.swift; sourceTree = "<group>"; };
 		58DB72C1E031020702D48FC1 /* RaceSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceSummaryView.swift; sourceTree = "<group>"; };
 		5964AF033A3F251A656D8D7E /* OTRunner.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OTRunner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5DB5D24C61BB6E1E4C7C7CD4 /* CourseListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseListView.swift; sourceTree = "<group>"; };
 		675C20D053A935A07DFABAA2 /* ARControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARControlView.swift; sourceTree = "<group>"; };
+		8CEBEC38D8894512D81516EC /* FieldSurveyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldSurveyView.swift; sourceTree = "<group>"; };
+		AEAE3AB3E6392C1968A30F31 /* MapLibreMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLibreMapView.swift; sourceTree = "<group>"; };
+		B0749925D31A0FD630D67FF6 /* FieldSurveyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldSurveyManager.swift; sourceTree = "<group>"; };
 		C96B0082F3A5141DC6338E9C /* LocationTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationTracker.swift; sourceTree = "<group>"; };
 		CF32A7C78D08E6A03DBC4E28 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		EE00CA820D0DABB329C22E5F /* OTRunnerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OTRunnerApp.swift; sourceTree = "<group>"; };
@@ -69,6 +83,7 @@
 		331517AC6B0AD0740DF0BB30 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				4EE9F4E71B58C26B30505C8E /* AppRoute.swift */,
 				EE00CA820D0DABB329C22E5F /* OTRunnerApp.swift */,
 			);
 			path = App;
@@ -111,6 +126,8 @@
 		9100E62FA932550ABD6514A1 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				B0749925D31A0FD630D67FF6 /* FieldSurveyManager.swift */,
+				4B7A4023230980507B7730BE /* LeaderboardService.swift */,
 				C96B0082F3A5141DC6338E9C /* LocationTracker.swift */,
 				28A17D5601522424DC715170 /* OfflineCourseManager.swift */,
 				3E8D7BB5FA6013FB57374879 /* RaceSessionManager.swift */,
@@ -124,7 +141,11 @@
 				675C20D053A935A07DFABAA2 /* ARControlView.swift */,
 				5DB5D24C61BB6E1E4C7C7CD4 /* CourseListView.swift */,
 				FD0F47AE4BC6C201296970D4 /* CourseMapView.swift */,
+				8CEBEC38D8894512D81516EC /* FieldSurveyView.swift */,
+				40818D7065E2997FF86E05EA /* LeaderboardView.swift */,
+				AEAE3AB3E6392C1968A30F31 /* MapLibreMapView.swift */,
 				58DB72C1E031020702D48FC1 /* RaceSummaryView.swift */,
+				0252E78C258F64EE83CA903E /* RouteReplayView.swift */,
 				CF32A7C78D08E6A03DBC4E28 /* SettingsView.swift */,
 			);
 			path = Views;
@@ -196,14 +217,21 @@
 			buildActionMask = 2147483647;
 			files = (
 				044B90511FA15F17CF564D8C /* ARControlView.swift in Sources */,
+				87AB8B5BB270F19FB194398C /* AppRoute.swift in Sources */,
 				3AFB18B6FC9731273FCD02D0 /* CourseListView.swift in Sources */,
 				2B0CE4C84A594CFEE08A4C1A /* CourseMapView.swift in Sources */,
 				98576804142F84172BA35C8C /* CourseModels.swift in Sources */,
+				AEB34563CAE188B505D2795F /* FieldSurveyManager.swift in Sources */,
+				1435AAF8AC1A476B6682F769 /* FieldSurveyView.swift in Sources */,
+				DC1EA057C03ABCF8014BCE3F /* LeaderboardService.swift in Sources */,
+				75E947FBEE2F24E1733E61BF /* LeaderboardView.swift in Sources */,
 				1E4DF6CDF9985F0AD4E170B1 /* LocationTracker.swift in Sources */,
+				89A81B45E2D6FDDB77308F1E /* MapLibreMapView.swift in Sources */,
 				299D5101741EE0AB1B78207C /* OTRunnerApp.swift in Sources */,
 				334061EC6990DD0B1D682617 /* OfflineCourseManager.swift in Sources */,
 				DFE9CDB3E6625D0E977D0A67 /* RaceSessionManager.swift in Sources */,
 				DF49FB2ECE9EC228CC566D8B /* RaceSummaryView.swift in Sources */,
+				647213CE022DA51F7597B8FF /* RouteReplayView.swift in Sources */,
 				51F00888FA10FF6657C7FDE4 /* SettingsView.swift in Sources */,
 				3C661B285872C265BAADD286 /* SupabaseConfig.swift in Sources */,
 			);

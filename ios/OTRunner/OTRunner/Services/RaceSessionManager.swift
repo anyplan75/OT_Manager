@@ -40,7 +40,7 @@ struct RaceSession: Codable, Hashable, Identifiable {
     var finishedAt: Date?
     var controlCount: Int
     var punches: [RacePunch]
-    /// 경로 [경도, 위도, 고도] 목록
+    /// 경로 [경도, 위도, 고도, 출발 후 경과 초] 목록 (예전 기록은 경과 초 없이 3칸)
     var track: [[Double]]
     var totalSeconds: Double?
     /// 무결성 확인용 SHA256 (완주·종료 시 계산)
@@ -49,6 +49,8 @@ struct RaceSession: Codable, Hashable, Identifiable {
     var syncedAt: Date?
     var appVersion: String
     var deviceModel: String
+    /// 순위표에 보일 이름 ([DB 설정]의 닉네임, 없으면 nil)
+    var nickname: String?
 
     var isFinished: Bool { finishedAt != nil }
     var isComplete: Bool { punches.count >= controlCount && controlCount > 0 }
@@ -57,7 +59,7 @@ struct RaceSession: Codable, Hashable, Identifiable {
         case id, courseId = "course_id", courseName = "course_name", mode
         case startedAt = "started_at", finishedAt = "finished_at", controlCount = "control_count"
         case punches, track, totalSeconds = "total_seconds", signatureHash = "signature_hash"
-        case syncedAt = "synced_at", appVersion = "app_version", deviceModel = "device_model"
+        case syncedAt = "synced_at", appVersion = "app_version", deviceModel = "device_model", nickname
     }
 
     /// 서명에 쓰는 정해진 문자열 (서버에서 같은 규칙으로 다시 계산해 비교할 수 있음)
@@ -161,15 +163,18 @@ final class RaceSessionManager: ObservableObject {
             signatureHash: nil,
             syncedAt: nil,
             appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?",
-            deviceModel: UIDevice.current.model
+            deviceModel: UIDevice.current.model,
+            nickname: RunnerProfile.nickname
         )
         unsavedTrackPoints = 0
         saveActive()
     }
 
+    /// 경로 한 점 [경도, 위도, 고도] 추가 — 경로 복기용으로 출발 후 경과 초를 넷째 칸에 붙임
     func appendTrack(_ point: [Double]) {
-        guard active != nil, active?.isFinished == false else { return }
-        active?.track.append(point)
+        guard let s = active, !s.isFinished else { return }
+        let elapsed = (Date().timeIntervalSince(s.startedAt) * 10).rounded() / 10
+        active?.track.append(Array(point.prefix(3)) + [elapsed])
         unsavedTrackPoints += 1
         if unsavedTrackPoints >= 20 { saveActive() }
     }
@@ -261,6 +266,24 @@ final class RaceSessionManager: ObservableObject {
             .sorted { $0.startedAt > $1.startedAt }
     }
 
+    /// 이 기기에 있는 끝난 기록 (최근 것 먼저)
+    func finishedSessions(courseId: String) -> [RaceSession] {
+        allSessions()
+            .filter { $0.courseId == courseId && $0.isFinished }
+            .sorted { $0.startedAt > $1.startedAt }
+    }
+
+    func session(id: String) -> RaceSession? {
+        if active?.id == id { return active }
+        if lastFinished?.id == id { return lastFinished }
+        return allSessions().first { $0.id == id }
+    }
+
+    /// 순위표에서 「내 기록」을 찾는 데 쓰는 이 기기 기록 id
+    func localSessionIds() -> Set<String> {
+        Set(allSessions().map(\.id))
+    }
+
     private func allSessions() -> [RaceSession] {
         guard let dir = try? sessionsDirectory(),
               let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return [] }
@@ -311,4 +334,17 @@ struct CLLocationSnapshot: Hashable {
     var latitude: Double
     var longitude: Double
     var accuracy: Double
+}
+
+/// 선수 프로필 (기기에만 저장)
+enum RunnerProfile {
+    static let nicknameKey = "[OT_Manager]_runner_nickname"
+
+    static var nickname: String? {
+        get {
+            let v = UserDefaults.standard.string(forKey: nicknameKey)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return v.isEmpty ? nil : v
+        }
+        set { UserDefaults.standard.set(newValue, forKey: nicknameKey) }
+    }
 }

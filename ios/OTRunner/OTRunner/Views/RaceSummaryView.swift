@@ -52,6 +52,14 @@ struct RaceSummaryView: View {
                             }
                         }
 
+                        Section {
+                            NavigationLink {
+                                RouteReplayView(courseId: s.courseId, sessionId: s.id)
+                            } label: {
+                                Label("경로 복기", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                            }
+                        }
+
                         Section("서버 전송") {
                             if s.syncedAt != nil {
                                 Label("전송 완료", systemImage: "checkmark.icloud.fill").foregroundStyle(.green)
