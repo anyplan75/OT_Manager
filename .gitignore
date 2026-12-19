@@ -25,6 +25,13 @@ secrets/
 *.key
 serviceAccount*.json
 
+# iOS (ios/OTRunner) — 비밀 xcconfig·개인 Xcode 설정·빌드 결과
+ios/**/Secrets.xcconfig
+xcuserdata/
+*.xcuserstate
+DerivedData/
+ios/**/build/
+
 # 임시
 *.tsbuildinfo
 .eslintcache

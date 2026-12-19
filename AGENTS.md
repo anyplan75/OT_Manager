@@ -20,6 +20,7 @@ Firebase / n8n 등 외부 자료·흐름 이름은 반드시 `[OT_Manager]_` 말
 
 Vite + React + TypeScript + Tailwind + MapLibre + Terra Draw + Turf + lucide-react  
 + Supabase(`src/lib/supabase.ts`, `src/lib/otDb.ts`) + Electron(`electron/main.cjs`)
++ 선수용 iOS 앱 `ios/OTRunner/` (SwiftUI + MapLibre Native + supabase-swift, XcodeGen — `project.yml` 고친 뒤 `xcodegen generate`)
 
 Supabase 키는 앱 [DB 설정] 창 / `.env.local` / 빌드 환경 변수로만 넣는다 (코드·커밋 금지).
 `release/`(.dmg/.exe)는 커밋하지 않는다.

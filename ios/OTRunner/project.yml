@@ -1,0 +1,68 @@
+# OTRunner — 오리엔티어링 선수용 iOS 앱 (XcodeGen 설정)
+# 이 파일을 고친 뒤에는 ios/OTRunner 폴더에서 `xcodegen generate`로 OTRunner.xcodeproj를 다시 만듭니다.
+name: OTRunner
+
+options:
+  bundleIdPrefix: com.otmanager
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+packages:
+  # Supabase 공식 Swift SDK (2.x 최신)
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    majorVersion: 2.0.0
+  # MapLibre Native iOS 배포판 (7.x 최신)
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    majorVersion: 7.0.0
+
+targets:
+  OTRunner:
+    type: application
+    platform: iOS
+    sources:
+      - path: OTRunner
+        excludes:
+          # 비밀 파일은 프로젝트에 넣지 않음 (xcconfig의 #include? 로만 읽음)
+          - "Config/Secrets.xcconfig"
+    configFiles:
+      Debug: OTRunner/Config/OTRunner.xcconfig
+      Release: OTRunner/Config/OTRunner.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.otmanager.runner
+        PRODUCT_NAME: OTRunner
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: OTRunner/Info.plist
+      properties:
+        CFBundleDisplayName: OT Runner
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocationWhenInUseUsageDescription: 오리엔티어링 코스 이동 및 컨트롤 거리 측정을 위해 위치 정보가 필요합니다.
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Secrets.xcconfig 값이 빌드 때 여기로 들어감 (없으면 빈 문자열)
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+    dependencies:
+      - package: Supabase
+        product: Supabase
+      - package: MapLibre
+        product: MapLibre
