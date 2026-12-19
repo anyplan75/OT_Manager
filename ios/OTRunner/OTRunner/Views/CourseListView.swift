@@ -6,6 +6,7 @@ import SwiftUI
 /// [오프라인 저장] 버튼 또는 「저장됨」 배지를 표시합니다.
 struct CourseListView: View {
     @EnvironmentObject private var manager: OfflineCourseManager
+    @EnvironmentObject private var race: RaceSessionManager
     @State private var showSettings = false
     @State private var errorMessage: String?
     @State private var path: [OTCourse] = []
@@ -18,6 +19,27 @@ struct CourseListView: View {
                         Label("DB 설정이 없어 서버 코스를 불러올 수 없습니다. 기기에 저장된 코스만 보입니다.", systemImage: "exclamationmark.triangle")
                             .font(.footnote)
                         Button("DB 설정 열기") { showSettings = true }
+                    }
+                }
+                if !race.pending.isEmpty || race.syncMessage != nil {
+                    Section {
+                        if !race.pending.isEmpty {
+                            Button {
+                                Task { await race.syncPending() }
+                            } label: {
+                                HStack {
+                                    Label("미전송 기록 동기화 (\(race.pending.count)건)", systemImage: "arrow.triangle.2.circlepath.icloud")
+                                    Spacer()
+                                    if race.isSyncing { ProgressView() }
+                                }
+                            }
+                            .disabled(race.isSyncing || !SupabaseConfig.isConfigured)
+                        }
+                        if let message = race.syncMessage {
+                            Text(message).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    } header: {
+                        Text("내 기록")
                     }
                 }
                 if let err = manager.lastError {
@@ -62,8 +84,12 @@ struct CourseListView: View {
                         .accessibilityLabel("DB 설정")
                 }
             }
-            .refreshable { await manager.refresh() }
+            .refreshable {
+                race.loadPending()
+                await manager.refresh()
+            }
             .task {
+                race.loadPending()
                 await manager.refresh()
                 #if DEBUG
                 // 시뮬레이터 화면 점검용: 실행 인자 `-OTOpenCourse <코스 id>`로 그 코스 지도를 바로 엶 (디버그 빌드만)

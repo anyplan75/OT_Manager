@@ -7,7 +7,8 @@ import UIKit
 ///
 /// - 기기에 저장된 features.json / controls.json 만으로 그림 (저장 안 됐으면 먼저 저장)
 /// - 연습 모드: 내 위치·방향 표시 / 실전 모드: 지도에서 내 위치 숨김
-/// - 아래 바: 목표 컨트롤, 거리(m), 타이머, [AR 컨트롤 찾기](준비 중)
+/// - 아래 바: 목표 컨트롤, 거리(m)·정확도, 타이머, [AR 컨트롤 찾기]
+/// - [시작] 후 목표 컨트롤 접근 반경 안에 들어가면 진동과 함께 AR 버튼이 켜지고, AR 화면에서 태그
 struct CourseMapView: View {
     let course: OTCourse
 
@@ -15,22 +16,34 @@ struct CourseMapView: View {
     static let showDistanceInRace = false
 
     @EnvironmentObject private var manager: OfflineCourseManager
-    @StateObject private var location = LocationManager()
+    @EnvironmentObject private var race: RaceSessionManager
+    @StateObject private var tracker = LocationTracker()
 
     @State private var data: LocalCourseData?
     @State private var loadError: String?
     @State private var targetIndex = 0
-    @State private var punchedIds: Set<String> = []
     @State private var droneOpacity: Double = 0.8
-    @State private var startedAt: Date?
-    @State private var finishedAt: Date?
     @State private var recenterToken = 0
+    @State private var showAR = false
+    @State private var summarySessionId: String?
+    /// AR 화면이 닫힌 뒤 띄울 요약
+    @State private var pendingSummaryId: String?
+    @State private var smokeForceNear = false
+    @State private var smokeAutoTag = false
 
     private var mode: CourseMode { data?.manifest.course.mode ?? course.mode }
     private var controls: [OTControl] { data?.controls ?? [] }
     private var target: OTControl? { controls.indices.contains(targetIndex) ? controls[targetIndex] : nil }
     private var droneUrl: String? { data?.manifest.course.droneTileUrl ?? course.droneTileUrl }
     private var timeLimitMinutes: Int? { data?.manifest.course.timeLimitMinutes ?? course.timeLimitMinutes }
+    /// 이 코스의 진행 중 기록
+    private var session: RaceSession? { race.active?.courseId == course.id ? race.active : nil }
+    /// 태그한 컨트롤 (진행 중 기록, 없으면 이 코스의 마지막 끝난 기록)
+    private var punchedIds: Set<String> {
+        let finished = race.lastFinished?.courseId == course.id ? race.lastFinished : nil
+        return Set((session ?? finished)?.punches.map(\.controlId) ?? [])
+    }
+    private var canOpenAR: Bool { session != nil && target != nil && tracker.isWithinApproach }
 
     var body: some View {
         ZStack {
@@ -71,12 +84,40 @@ struct CourseMapView: View {
                 }
             }
         }
-        .task { await load() }
-        .onAppear { location.start() }
-        .onDisappear { location.stop() }
-        .onChange(of: location.location) { _, newLocation in
-            autoPunch(at: newLocation)
+        .fullScreenCover(isPresented: $showAR, onDismiss: {
+            // 전체 화면이 완전히 닫힌 뒤에 요약 시트를 띄워야 SwiftUI 가 무시하지 않음
+            if let id = pendingSummaryId {
+                pendingSummaryId = nil
+                summarySessionId = id
+            }
+        }) {
+            if let target {
+                ARControlView(
+                    control: target,
+                    index: targetIndex,
+                    total: controls.count,
+                    tracker: tracker,
+                    initialForceNear: smokeForceNear,
+                    autoTagForSmoke: smokeAutoTag,
+                    onTag: handleTag,
+                    onClose: { showAR = false }
+                )
+            }
         }
+        .sheet(item: Binding(
+            get: { summarySessionId.map(SummaryID.init) },
+            set: { summarySessionId = $0?.id }
+        )) { item in
+            RaceSummaryView(sessionId: item.id)
+        }
+        .task { await load() }
+        .onAppear {
+            tracker.onTrackPoint = { point in race.appendTrack(point) }
+            tracker.isRecording = session != nil
+            tracker.start()
+        }
+        .onDisappear { tracker.stop() }
+        .onChange(of: target?.id) { _, _ in tracker.target = target }
     }
 
     // MARK: - 화면 조각
@@ -121,6 +162,11 @@ struct CourseMapView: View {
                     Text("거리").font(.caption).foregroundStyle(.secondary)
                     Text(distanceText)
                         .font(.title3.bold().monospacedDigit())
+                    if let acc = tracker.accuracy {
+                        Text("±\(Int(acc.rounded()))m")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(tracker.isAccuracyPoor ? Color.orange : Color.secondary)
+                    }
                 }
             }
 
@@ -129,26 +175,24 @@ struct CourseMapView: View {
                     timerLabel(now: context.date)
                 }
                 Spacer()
-                if startedAt == nil {
-                    Button("시작") { start() }
+                if session == nil {
+                    Button("시작") { startRace() }
                         .buttonStyle(.borderedProminent)
-                } else if finishedAt == nil {
-                    Button("기록 종료", role: .destructive) { finishedAt = Date() }
-                        .buttonStyle(.bordered)
                 } else {
-                    Button("다시 시작") { start() }
+                    Button("기록 종료", role: .destructive) { finishRace() }
                         .buttonStyle(.bordered)
                 }
             }
 
-            Button {} label: {
-                Label("AR 컨트롤 찾기 (준비 중)", systemImage: "arkit")
+            Button { showAR = true } label: {
+                Label(arButtonTitle, systemImage: "arkit")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
-            .disabled(true)
+            .buttonStyle(.borderedProminent)
+            .tint(.orange)
+            .disabled(!canOpenAR)
 
-            if location.isDenied {
+            if tracker.isDenied {
                 Text("위치 권한이 꺼져 있어 거리를 잴 수 없습니다. 설정 앱에서 허용해 주세요.")
                     .font(.caption2)
                     .foregroundStyle(.orange)
@@ -158,34 +202,32 @@ struct CourseMapView: View {
         .background(.ultraThinMaterial)
     }
 
+    private var arButtonTitle: String {
+        if session == nil { return "AR 컨트롤 찾기 (시작 후 사용)" }
+        guard let target else { return "AR 컨트롤 찾기" }
+        return canOpenAR ? "AR 컨트롤 찾기" : "AR 컨트롤 찾기 (\(Int(target.approachRadiusM))m 안에서 켜짐)"
+    }
+
     private var distanceText: String {
         if mode == .race && !Self.showDistanceInRace { return "실전 숨김" }
-        guard let target, let loc = location.location else { return "— m" }
-        let d = loc.distance(from: target.location)
+        guard target != nil, let d = tracker.distanceToTarget else { return "— m" }
         return d >= 1000 ? String(format: "%.2f km", d / 1000) : "\(Int(d.rounded())) m"
     }
 
     @ViewBuilder
     private func timerLabel(now: Date) -> some View {
-        let elapsed = startedAt.map { (finishedAt ?? now).timeIntervalSince($0) } ?? 0
+        let elapsed = session.map { now.timeIntervalSince($0.startedAt) } ?? 0
         if let limit = timeLimitMinutes, limit > 0 {
             let remaining = Double(limit * 60) - elapsed
             VStack(alignment: .leading, spacing: 2) {
-                Text("경과 \(Self.clock(elapsed))").font(.headline.monospacedDigit())
-                Text(remaining >= 0 ? "남은 시간 \(Self.clock(remaining))" : "제한 초과 \(Self.clock(-remaining))")
+                Text("경과 \(RaceSummaryView.clock(elapsed))").font(.headline.monospacedDigit())
+                Text(remaining >= 0 ? "남은 시간 \(RaceSummaryView.clock(remaining))" : "제한 초과 \(RaceSummaryView.clock(-remaining))")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(remaining >= 0 ? Color.secondary : Color.red)
             }
         } else {
-            Text("경과 \(Self.clock(elapsed))").font(.headline.monospacedDigit())
+            Text("경과 \(RaceSummaryView.clock(elapsed))").font(.headline.monospacedDigit())
         }
-    }
-
-    private static func clock(_ seconds: TimeInterval) -> String {
-        let s = max(0, Int(seconds))
-        return s >= 3600
-            ? String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
-            : String(format: "%02d:%02d", s / 60, s % 60)
     }
 
     // MARK: - 동작
@@ -197,16 +239,37 @@ struct CourseMapView: View {
                 try await manager.saveOffline(course)
             }
             data = try manager.loadLocal(course.id)
+            resumeTargetFromSession()
+            tracker.target = target
+            runSmokeIfRequested()
         } catch {
             loadError = error.localizedDescription
         }
     }
 
-    private func start() {
-        startedAt = Date()
-        finishedAt = nil
-        punchedIds = []
+    private func startRace() {
+        race.start(course: data?.manifest.course ?? course, controlCount: controls.count)
         targetIndex = 0
+        tracker.target = target
+        tracker.isRecording = true
+    }
+
+    private func finishRace() {
+        tracker.isRecording = false
+        guard let s = race.finish() else { return }
+        if showAR {
+            pendingSummaryId = s.id
+            showAR = false
+        } else {
+            summarySessionId = s.id
+        }
+    }
+
+    /// 화면을 다시 열었을 때 진행 중 기록이 있으면 다음 컨트롤부터 이어감
+    private func resumeTargetFromSession() {
+        guard let session else { return }
+        let done = Set(session.punches.map(\.controlId))
+        targetIndex = controls.firstIndex { !done.contains($0.id) } ?? controls.count
     }
 
     private func moveTarget(_ delta: Int) {
@@ -214,19 +277,39 @@ struct CourseMapView: View {
         targetIndex = min(max(0, targetIndex + delta), controls.count - 1)
     }
 
-    /// 기록 중에 목표 컨트롤의 태그 반경 안에 들어오면 자동으로 다음 컨트롤로 넘어감
-    private func autoPunch(at loc: CLLocation?) {
-        guard startedAt != nil, finishedAt == nil, let loc, let target else { return }
-        guard loc.distance(from: target.location) <= target.tagRadiusM else { return }
-        punchedIds.insert(target.id)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        if targetIndex >= controls.count - 1 {
-            finishedAt = Date()
-            targetIndex = controls.count
+    /// AR 화면에서 태그했을 때: 기록 → 다음 컨트롤, 마지막이면 완주 처리
+    private func handleTag(_ control: OTControl, forced: Bool, distance: Double?) {
+        let snapshot = tracker.smoothedLocation.map {
+            CLLocationSnapshot(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude,
+                               accuracy: tracker.accuracy ?? $0.horizontalAccuracy)
+        }
+        race.recordPunch(control: control, location: snapshot, distance: distance, forced: forced)
+        let done = punchedIds
+        if let next = controls.firstIndex(where: { !done.contains($0.id) }) {
+            targetIndex = next
         } else {
-            targetIndex += 1
+            targetIndex = controls.count
+            finishRace()
         }
     }
+
+    /// 디버그 빌드 화면 점검용 실행 인자
+    /// - `-OTSmoke ar`  : 기록 시작 후 AR 화면을 실제 GPS 기준으로 엶 (접근 반경 밖이어도)
+    /// - `-OTSmoke run` : [2m 강제 근접]으로 AR 을 열고 컨트롤마다 자동 태그해 완주 요약까지 진행
+    private func runSmokeIfRequested() {
+        #if DEBUG
+        guard let smoke = UserDefaults.standard.string(forKey: "OTSmoke"), !controls.isEmpty, session == nil else { return }
+        startRace()
+        smokeForceNear = smoke == "run"
+        smokeAutoTag = smoke == "run"
+        showAR = true
+        #endif
+    }
+}
+
+/// sheet(item:)용 감싸개
+private struct SummaryID: Identifiable {
+    let id: String
 }
 
 // MARK: - MapLibre 지도 (UIKit MLNMapView 를 SwiftUI 에 붙임)

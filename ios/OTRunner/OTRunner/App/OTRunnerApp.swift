@@ -4,11 +4,13 @@ import SwiftUI
 @main
 struct OTRunnerApp: App {
     @StateObject private var courseManager = OfflineCourseManager.shared
+    @StateObject private var raceManager = RaceSessionManager.shared
 
     var body: some Scene {
         WindowGroup {
             CourseListView()
                 .environmentObject(courseManager)
+                .environmentObject(raceManager)
         }
     }
 }

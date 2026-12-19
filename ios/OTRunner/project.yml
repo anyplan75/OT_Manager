@@ -47,6 +47,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSLocationWhenInUseUsageDescription: 오리엔티어링 코스 이동 및 컨트롤 거리 측정을 위해 위치 정보가 필요합니다.
+        NSCameraUsageDescription: 컨트롤 지점에서 증강현실(AR) 깃발을 확인하고 태그하기 위해 카메라 권한이 필요합니다.
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
         UISupportedInterfaceOrientations:
