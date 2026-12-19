@@ -109,6 +109,14 @@ struct CourseMapView: View {
             set: { summarySessionId = $0?.id }
         )) { item in
             RaceSummaryView(sessionId: item.id)
+                .task {
+                    #if DEBUG
+                    // `-OTSmoke run`: 요약을 잠깐 보여 준 뒤 닫아 지도의 통과 표시를 확인
+                    guard smokeAutoTag else { return }
+                    try? await Task.sleep(for: .seconds(5))
+                    summarySessionId = nil
+                    #endif
+                }
         }
         .task { await load() }
         .onAppear {
@@ -295,7 +303,7 @@ struct CourseMapView: View {
 
     /// 디버그 빌드 화면 점검용 실행 인자
     /// - `-OTSmoke ar`  : 기록 시작 후 AR 화면을 실제 GPS 기준으로 엶 (접근 반경 밖이어도)
-    /// - `-OTSmoke run` : [2m 강제 근접]으로 AR 을 열고 컨트롤마다 자동 태그해 완주 요약까지 진행
+    /// - `-OTSmoke run` : [2m 강제 근접]으로 AR 을 열고 컨트롤마다 자동 태그해 완주 요약까지 진행 (요약은 5초 뒤 자동으로 닫힘)
     private func runSmokeIfRequested() {
         #if DEBUG
         guard let smoke = UserDefaults.standard.string(forKey: "OTSmoke"), !controls.isEmpty, session == nil else { return }
