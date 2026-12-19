@@ -16,7 +16,9 @@
 		334061EC6990DD0B1D682617 /* OfflineCourseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28A17D5601522424DC715170 /* OfflineCourseManager.swift */; };
 		3AFB18B6FC9731273FCD02D0 /* CourseListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB5D24C61BB6E1E4C7C7CD4 /* CourseListView.swift */; };
 		3C661B285872C265BAADD286 /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F59EB6B1B62135C2737599F9 /* SupabaseConfig.swift */; };
+		472D26C9E2CAB27FD510708E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0297E036D80826AD07AE932B /* PrivacyInfo.xcprivacy */; };
 		51F00888FA10FF6657C7FDE4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF32A7C78D08E6A03DBC4E28 /* SettingsView.swift */; };
+		54C56E64B26CF26C4D53D28A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05DE34382762F073E28270B3 /* Assets.xcassets */; };
 		647213CE022DA51F7597B8FF /* RouteReplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0252E78C258F64EE83CA903E /* RouteReplayView.swift */; };
 		75E947FBEE2F24E1733E61BF /* LeaderboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40818D7065E2997FF86E05EA /* LeaderboardView.swift */; };
 		82B7CD5246DC12968C7E8E3A /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 278D3B0E334107778922C282 /* Supabase */; };
@@ -31,6 +33,8 @@
 
 /* Begin PBXFileReference section */
 		0252E78C258F64EE83CA903E /* RouteReplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteReplayView.swift; sourceTree = "<group>"; };
+		0297E036D80826AD07AE932B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		05DE34382762F073E28270B3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		06E21FA4AF3D00A75917EBAD /* OTRunner.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OTRunner.xcconfig; sourceTree = "<group>"; };
 		19CC3EDD587663FF9A966260 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		28A17D5601522424DC715170 /* OfflineCourseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineCourseManager.swift; sourceTree = "<group>"; };
@@ -70,7 +74,9 @@
 		0E784771E9803DF21ABB39CB /* OTRunner */ = {
 			isa = PBXGroup;
 			children = (
+				05DE34382762F073E28270B3 /* Assets.xcassets */,
 				19CC3EDD587663FF9A966260 /* Info.plist */,
+				0297E036D80826AD07AE932B /* PrivacyInfo.xcprivacy */,
 				331517AC6B0AD0740DF0BB30 /* App */,
 				44810D43CB180BA30CB58D7B /* Config */,
 				8EB6056C5F91DA60A8DA7CC2 /* Models */,
@@ -159,6 +165,7 @@
 			buildConfigurationList = C317C6C84EFBB92E61249F7D /* Build configuration list for PBXNativeTarget "OTRunner" */;
 			buildPhases = (
 				7A4B3F0CF068D3FB264D59AF /* Sources */,
+				0C30EA291AAD5732A09B960D /* Resources */,
 				8A64D24E35D79027FF77D3F5 /* Frameworks */,
 			);
 			buildRules = (
@@ -210,6 +217,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0C30EA291AAD5732A09B960D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54C56E64B26CF26C4D53D28A /* Assets.xcassets in Resources */,
+				472D26C9E2CAB27FD510708E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		7A4B3F0CF068D3FB264D59AF /* Sources */ = {

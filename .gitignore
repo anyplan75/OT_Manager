@@ -41,3 +41,8 @@ release/
 *.dmg
 *.exe
 *.blockmap
+
+# 실행 파일 보관함 (EXE/<기기>/) — 깃허브에 올리지 않음
+EXE/
+*.ipa
+*.xcarchive
