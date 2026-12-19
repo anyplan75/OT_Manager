@@ -1,0 +1,30 @@
+# 의존성·빌드
+node_modules
+dist
+dist-ssr
+*.local
+
+# 로그
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 에디터·OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# 비밀·환경 변수 (절대 커밋하지 않음)
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+serviceAccount*.json
+
+# 임시
+*.tsbuildinfo
+.eslintcache

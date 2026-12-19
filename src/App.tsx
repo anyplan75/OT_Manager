@@ -1,0 +1,47 @@
+import { useCallback, useRef } from 'react'
+import type { Map as MapLibreMap } from 'maplibre-gl'
+import { LayerPanel } from './components/LayerPanel'
+import { MapView, flyToUserLocation } from './components/MapView'
+import { PropertiesPanel } from './components/PropertiesPanel'
+import { Toolbar } from './components/Toolbar'
+import { useOtStore } from './state/useOtStore'
+
+export default function App() {
+  const store = useOtStore()
+  const mapRef = useRef<MapLibreMap | null>(null)
+
+  const onGoGps = useCallback(() => {
+    if (!mapRef.current) {
+      store.setStatus('지도가 아직 준비되지 않았습니다.')
+      return
+    }
+    flyToUserLocation(mapRef.current, store.setStatus)
+  }, [store])
+
+  return (
+    <div className="ot-app flex h-dvh w-full flex-col overflow-hidden bg-[var(--ot-bg)] text-[var(--ot-text)]">
+      <Toolbar store={store} onGoGps={onGoGps} />
+
+      <div className="relative flex min-h-0 flex-1">
+        <LayerPanel store={store} />
+
+        <main className="relative min-w-0 flex-[3] basis-[75%]">
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_top,rgba(61,214,198,0.06),transparent_55%)]" />
+          <MapView
+            store={store}
+            onMapReady={(map) => {
+              mapRef.current = map
+            }}
+          />
+          {store.statusMessage && (
+            <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 max-w-[90%] -translate-x-1/2 rounded-lg border border-[var(--ot-border)] bg-[var(--ot-panel)]/95 px-3 py-2 text-center text-sm text-[var(--ot-text)] shadow-lg backdrop-blur">
+              {store.statusMessage}
+            </div>
+          )}
+        </main>
+
+        <PropertiesPanel store={store} />
+      </div>
+    </div>
+  )
+}
