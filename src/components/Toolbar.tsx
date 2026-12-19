@@ -8,11 +8,15 @@ import {
   Pentagon,
   Pencil,
   CircleDot,
+  CopyPlus,
+  Loader2,
+  Save,
   Upload,
   Triangle,
 } from 'lucide-react'
 import type { OtStore } from '../state/useOtStore'
 import type { ToolMode } from '../types/ot'
+import type { DbContext } from '../lib/otDb'
 import { downloadGeoJSON, readGeoJSONFile } from '../lib/geojsonIo'
 import { useRef } from 'react'
 
@@ -21,6 +25,14 @@ type Props = {
   onGoGps: () => void
   onOpenDbSettings: () => void
   dbConfigured: boolean
+  dbContext: DbContext | null
+  dbBusy: null | 'load' | 'save' | 'new-version'
+  onDbSave: () => void
+  onDbSaveNewVersion: () => void
+}
+
+function shortId(id: string | null | undefined) {
+  return id ? id.slice(0, 8) : '—'
 }
 
 const TOOLS: {
@@ -43,6 +55,10 @@ export function Toolbar({
   onGoGps,
   onOpenDbSettings,
   dbConfigured,
+  dbContext,
+  dbBusy,
+  onDbSave,
+  onDbSaveNewVersion,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -71,6 +87,36 @@ export function Toolbar({
             Control Room · Stage 1
           </div>
         </div>
+      </div>
+
+      {/* 현재 DB 지도·버전·코스 표시 */}
+      <div
+        className="mr-1 min-w-0 max-w-[260px] rounded-lg border border-[var(--ot-border)] bg-[var(--ot-panel-2)] px-2.5 py-1 text-[11px] leading-snug"
+        title={
+          dbContext
+            ? `map ${dbContext.mapId}\nversion ${dbContext.versionId}\ncourse ${dbContext.courseId ?? '-'}`
+            : undefined
+        }
+      >
+        {dbBusy === 'load' ? (
+          <span className="flex items-center gap-1 text-[var(--ot-muted)]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> DB 불러오는 중…
+          </span>
+        ) : dbContext ? (
+          <>
+            <div className="truncate text-[var(--ot-text)]">
+              {dbContext.mapName}{' '}
+              <span className="text-[var(--ot-accent)]">{dbContext.versionLabel}</span>
+            </div>
+            <div className="truncate text-[var(--ot-muted)]">
+              코스 {dbContext.courseName ?? '없음'} · v#{shortId(dbContext.versionId)}
+            </div>
+          </>
+        ) : (
+          <span className="text-[var(--ot-muted)]">
+            {dbConfigured ? 'DB 미연결 · 내장 샘플' : '오프라인 · 내장 제주 샘플'}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -128,6 +174,34 @@ export function Toolbar({
         <button type="button" className="ot-btn" onClick={onGoGps}>
           <LocateFixed className="h-5 w-5" />
           <span className="hidden md:inline">내 GPS로</span>
+        </button>
+        <button
+          type="button"
+          className="ot-btn"
+          onClick={onDbSave}
+          disabled={!dbContext || dbBusy !== null}
+          title="Turf 검사 후 현재 버전·코스에 저장"
+        >
+          {dbBusy === 'save' ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <Save className="h-5 w-5" />
+          )}
+          <span className="hidden md:inline">DB 저장</span>
+        </button>
+        <button
+          type="button"
+          className="ot-btn"
+          onClick={onDbSaveNewVersion}
+          disabled={!dbContext || dbBusy !== null}
+          title="map_versions에 새 행을 만들고 현재 데이터를 저장"
+        >
+          {dbBusy === 'new-version' ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <CopyPlus className="h-5 w-5" />
+          )}
+          <span className="hidden lg:inline">새 버전으로 저장</span>
         </button>
         <button
           type="button"

@@ -1,11 +1,13 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { DbSettingsModal } from './components/DbSettingsModal'
 import { LayerPanel } from './components/LayerPanel'
 import { MapView, flyToUserLocation } from './components/MapView'
 import { PropertiesPanel } from './components/PropertiesPanel'
+import { Toast, type ToastState } from './components/Toast'
 import { Toolbar } from './components/Toolbar'
 import { hasSupabaseConfig } from './lib/supabase'
+import { useDbSync, type ToastKind } from './state/useDbSync'
 import { useOtStore } from './state/useOtStore'
 
 export default function App() {
@@ -14,6 +16,19 @@ export default function App() {
   const [dbConfigured, setDbConfigured] = useState(hasSupabaseConfig)
   // 접속 정보가 없으면 첫 실행 때 설정 창을 바로 띄움
   const [dbSettingsOpen, setDbSettingsOpen] = useState(() => !hasSupabaseConfig())
+  const [toast, setToast] = useState<ToastState | null>(null)
+
+  const notify = useCallback((kind: ToastKind, text: string) => {
+    setToast({ kind, text, at: Date.now() })
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), toast.kind === 'error' ? 7000 : 3500)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
+  const db = useDbSync(store, notify)
 
   const onGoGps = useCallback(() => {
     if (!mapRef.current) {
@@ -23,13 +38,13 @@ export default function App() {
     flyToUserLocation(mapRef.current, store.setStatus)
   }, [store])
 
+  const { reload } = db
   const onDbSaved = useCallback(() => {
     const ok = hasSupabaseConfig()
     setDbConfigured(ok)
-    store.setStatus(
-      ok ? 'DB 설정을 저장했습니다.' : 'DB 설정이 없어 내장 샘플을 사용합니다.',
-    )
-  }, [store])
+    if (ok) void reload()
+    else notify('info', 'DB 설정이 없어 내장 샘플을 사용합니다.')
+  }, [reload, notify])
 
   return (
     <div className="ot-app flex h-dvh w-full flex-col overflow-hidden bg-[var(--ot-bg)] text-[var(--ot-text)]">
@@ -38,6 +53,10 @@ export default function App() {
         onGoGps={onGoGps}
         onOpenDbSettings={() => setDbSettingsOpen(true)}
         dbConfigured={dbConfigured}
+        dbContext={db.ctx}
+        dbBusy={db.busy}
+        onDbSave={() => void db.save()}
+        onDbSaveNewVersion={() => void db.saveNewVersion()}
       />
 
       <div className="relative flex min-h-0 flex-1">
@@ -56,6 +75,7 @@ export default function App() {
               {store.statusMessage}
             </div>
           )}
+          <Toast toast={toast} onClose={() => setToast(null)} />
         </main>
 
         <PropertiesPanel store={store} />

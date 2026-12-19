@@ -28,3 +28,9 @@ serviceAccount*.json
 # 임시
 *.tsbuildinfo
 .eslintcache
+
+# Electron 빌드 결과 (.dmg / .exe 는 커밋하지 않음)
+release/
+*.dmg
+*.exe
+*.blockmap
