@@ -8,9 +8,10 @@ struct CourseListView: View {
     @EnvironmentObject private var manager: OfflineCourseManager
     @State private var showSettings = false
     @State private var errorMessage: String?
+    @State private var path: [OTCourse] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if !SupabaseConfig.isConfigured {
                     Section {
@@ -62,7 +63,16 @@ struct CourseListView: View {
                 }
             }
             .refreshable { await manager.refresh() }
-            .task { await manager.refresh() }
+            .task {
+                await manager.refresh()
+                #if DEBUG
+                // 시뮬레이터 화면 점검용: 실행 인자 `-OTOpenCourse <코스 id>`로 그 코스 지도를 바로 엶 (디버그 빌드만)
+                if let id = UserDefaults.standard.string(forKey: "OTOpenCourse"),
+                   let course = manager.allCourses.first(where: { $0.id == id }) {
+                    path = [course]
+                }
+                #endif
+            }
             .sheet(isPresented: $showSettings) {
                 SettingsView { Task { await manager.refresh() } }
             }
