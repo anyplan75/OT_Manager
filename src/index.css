@@ -78,6 +78,16 @@ body {
   background: color-mix(in srgb, var(--ot-danger) 18%, var(--ot-panel-2));
 }
 
+.ot-btn-warn {
+  border-color: color-mix(in srgb, var(--ot-accent-2) 60%, var(--ot-border));
+  color: var(--ot-accent-2);
+}
+
+.ot-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .ot-icon-btn {
   display: inline-flex;
   align-items: center;

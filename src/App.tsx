@@ -1,14 +1,19 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { DbSettingsModal } from './components/DbSettingsModal'
 import { LayerPanel } from './components/LayerPanel'
 import { MapView, flyToUserLocation } from './components/MapView'
 import { PropertiesPanel } from './components/PropertiesPanel'
 import { Toolbar } from './components/Toolbar'
+import { hasSupabaseConfig } from './lib/supabase'
 import { useOtStore } from './state/useOtStore'
 
 export default function App() {
   const store = useOtStore()
   const mapRef = useRef<MapLibreMap | null>(null)
+  const [dbConfigured, setDbConfigured] = useState(hasSupabaseConfig)
+  // 접속 정보가 없으면 첫 실행 때 설정 창을 바로 띄움
+  const [dbSettingsOpen, setDbSettingsOpen] = useState(() => !hasSupabaseConfig())
 
   const onGoGps = useCallback(() => {
     if (!mapRef.current) {
@@ -18,9 +23,22 @@ export default function App() {
     flyToUserLocation(mapRef.current, store.setStatus)
   }, [store])
 
+  const onDbSaved = useCallback(() => {
+    const ok = hasSupabaseConfig()
+    setDbConfigured(ok)
+    store.setStatus(
+      ok ? 'DB 설정을 저장했습니다.' : 'DB 설정이 없어 내장 샘플을 사용합니다.',
+    )
+  }, [store])
+
   return (
     <div className="ot-app flex h-dvh w-full flex-col overflow-hidden bg-[var(--ot-bg)] text-[var(--ot-text)]">
-      <Toolbar store={store} onGoGps={onGoGps} />
+      <Toolbar
+        store={store}
+        onGoGps={onGoGps}
+        onOpenDbSettings={() => setDbSettingsOpen(true)}
+        dbConfigured={dbConfigured}
+      />
 
       <div className="relative flex min-h-0 flex-1">
         <LayerPanel store={store} />
@@ -42,6 +60,12 @@ export default function App() {
 
         <PropertiesPanel store={store} />
       </div>
+
+      <DbSettingsModal
+        open={dbSettingsOpen}
+        onClose={() => setDbSettingsOpen(false)}
+        onSaved={onDbSaved}
+      />
     </div>
   )
 }

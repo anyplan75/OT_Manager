@@ -1,4 +1,5 @@
 import {
+  Database,
   Crosshair,
   Download,
   LocateFixed,
@@ -18,6 +19,8 @@ import { useRef } from 'react'
 type Props = {
   store: OtStore
   onGoGps: () => void
+  onOpenDbSettings: () => void
+  dbConfigured: boolean
 }
 
 const TOOLS: {
@@ -35,7 +38,12 @@ const TOOLS: {
   { id: 'place-control', label: '컨트롤', icon: CircleDot },
 ]
 
-export function Toolbar({ store, onGoGps }: Props) {
+export function Toolbar({
+  store,
+  onGoGps,
+  onOpenDbSettings,
+  dbConfigured,
+}: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
 
   const onImport = async (file: File | undefined) => {
@@ -54,7 +62,7 @@ export function Toolbar({ store, onGoGps }: Props) {
   return (
     <header className="ot-toolbar flex flex-wrap items-center gap-2 border-b border-[var(--ot-border)] bg-[var(--ot-panel)] px-3 py-2">
       <div className="mr-2 flex items-center gap-2 pr-2 border-r border-[var(--ot-border)]">
-        <img src="/ot-mark.svg" alt="" className="h-8 w-8 rounded-lg" />
+        <img src={`${import.meta.env.BASE_URL}ot-mark.svg`} alt="" className="h-8 w-8 rounded-lg" />
         <div className="leading-tight">
           <div className="font-[family-name:var(--ot-font-display)] text-lg tracking-wide text-[var(--ot-accent)]">
             OT Manager
@@ -120,6 +128,15 @@ export function Toolbar({ store, onGoGps }: Props) {
         <button type="button" className="ot-btn" onClick={onGoGps}>
           <LocateFixed className="h-5 w-5" />
           <span className="hidden md:inline">내 GPS로</span>
+        </button>
+        <button
+          type="button"
+          className={`ot-btn ${dbConfigured ? '' : 'ot-btn-warn'}`}
+          onClick={onOpenDbSettings}
+          title="Supabase 접속 정보"
+        >
+          <Database className="h-5 w-5" />
+          <span>DB 설정</span>
         </button>
       </div>
     </header>
