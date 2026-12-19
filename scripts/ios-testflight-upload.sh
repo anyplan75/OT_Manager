@@ -18,9 +18,22 @@ BUILD_DIR="$IOS_DIR/build"
 ARCHIVE_PATH="$BUILD_DIR/OTRunner.xcarchive"
 EXPORT_DIR="$BUILD_DIR/export"
 
-if ! grep -q '^DEVELOPMENT_TEAM' "$IOS_DIR/OTRunner/Config/Secrets.xcconfig" 2>/dev/null; then
+SECRETS_XCCONFIG="$IOS_DIR/OTRunner/Config/Secrets.xcconfig"
+if ! grep -q '^DEVELOPMENT_TEAM' "$SECRETS_XCCONFIG" 2>/dev/null; then
   echo "Secrets.xcconfig 에 DEVELOPMENT_TEAM 이 없습니다." >&2
   exit 1
+fi
+
+# Supabase 접속 정보: 환경 변수 SUPABASE_URL·SUPABASE_ANON_KEY 가 있으면 Secrets.xcconfig 에 써 넣음 (값은 찍지 않음)
+if [[ -n "${SUPABASE_URL:-}" && -n "${SUPABASE_ANON_KEY:-}" ]]; then
+  "$ROOT/scripts/ios-set-supabase-secrets.sh" --from-env
+fi
+# TestFlight 빌드에 키가 빠지면 코스 목록이 비므로 막음 (일부러 빼려면 ALLOW_NO_DB=1)
+if ! "$ROOT/scripts/ios-set-supabase-secrets.sh" --check; then
+  if [[ "${ALLOW_NO_DB:-}" != "1" ]]; then
+    echo "Secrets.xcconfig 에 SUPABASE_URL·SUPABASE_ANON_KEY 가 없습니다. scripts/ios-set-supabase-secrets.sh 로 먼저 넣으세요." >&2
+    exit 1
+  fi
 fi
 
 KEY_DIR="${HOME}/.appstoreconnect/private_keys"
@@ -136,6 +149,17 @@ fi
 PLIST="$ARCHIVE_PATH/Products/Applications/OTRunner.app/Info.plist"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$PLIST")"
 BUILD="$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$PLIST")"
+# 만들어진 앱 안 Info.plist 에 Supabase 값이 들어갔는지 (값 대신 길이만 표시)
+for k in SUPABASE_URL SUPABASE_ANON_KEY; do
+  v="$(/usr/libexec/PlistBuddy -c "Print $k" "$PLIST" 2>/dev/null || true)"
+  if [[ -n "$v" && "$v" != '$('* ]]; then
+    echo "빌드 안 $k: 포함됨 (${#v}자)"
+  elif [[ "${ALLOW_NO_DB:-}" != "1" ]]; then
+    echo "빌드 안 $k 가 비어 있습니다 — 업로드 중단" >&2
+    exit 1
+  fi
+done
+unset v
 mkdir -p "$ROOT/EXE/아이폰"
 cp "$IPA" "$ROOT/EXE/아이폰/OTRunner-아이폰-${VERSION}-빌드${BUILD}.ipa"
 echo "IPA: EXE/아이폰/OTRunner-아이폰-${VERSION}-빌드${BUILD}.ipa"
