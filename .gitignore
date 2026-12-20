@@ -25,12 +25,16 @@ secrets/
 *.key
 serviceAccount*.json
 
-# iOS (ios/OTRunner) — 비밀 xcconfig·개인 Xcode 설정·빌드 결과
+# iOS (ios/OTRunner · ios/OTManager) — 비밀 xcconfig·개인 Xcode 설정·빌드 결과
 ios/**/Secrets.xcconfig
 xcuserdata/
 *.xcuserstate
 DerivedData/
 ios/**/build/
+# 관제 앱에 넣는 Vite 빌드 산출물(플레이스홀더 index.html 만 커밋)
+ios/OTManager/OTManager/WebDist/**
+!ios/OTManager/OTManager/WebDist/index.html
+!ios/OTManager/OTManager/WebDist/.gitkeep
 
 # 임시
 *.tsbuildinfo
