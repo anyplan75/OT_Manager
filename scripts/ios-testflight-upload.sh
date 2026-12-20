@@ -27,6 +27,9 @@ fi
 # Supabase 접속 정보: 환경 변수 SUPABASE_URL·SUPABASE_ANON_KEY 가 있으면 Secrets.xcconfig 에 써 넣음 (값은 찍지 않음)
 if [[ -n "${SUPABASE_URL:-}" && -n "${SUPABASE_ANON_KEY:-}" ]]; then
   "$ROOT/scripts/ios-set-supabase-secrets.sh" --from-env
+elif ! "$ROOT/scripts/ios-set-supabase-secrets.sh" --check && [[ -f "$ROOT/.env.local" ]]; then
+  # 웹 관제 앱과 같은 .env.local(VITE_SUPABASE_*)이 있으면 그 값을 씀
+  "$ROOT/scripts/ios-set-supabase-secrets.sh" --from-file "$ROOT/.env.local" || true
 fi
 # TestFlight 빌드에 키가 빠지면 코스 목록이 비므로 막음 (일부러 빼려면 ALLOW_NO_DB=1)
 if ! "$ROOT/scripts/ios-set-supabase-secrets.sh" --check; then

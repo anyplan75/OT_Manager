@@ -3,6 +3,9 @@
 #
 #   scripts/ios-set-supabase-secrets.sh            # 화면에 안 보이게 직접 입력
 #   scripts/ios-set-supabase-secrets.sh --from-env # 환경 변수 SUPABASE_URL·SUPABASE_ANON_KEY 에서 읽기
+#   scripts/ios-set-supabase-secrets.sh --from-file <파일|->  # .env 형식 파일(또는 - = 표준 입력)에서 읽기
+#       SUPABASE_URL/VITE_SUPABASE_URL, SUPABASE_ANON_KEY/VITE_SUPABASE_ANON_KEY 줄을 찾음
+#       원격 예) 맥북에서: ssh juns-macmini '~/Dev/OT_Manager/scripts/ios-set-supabase-secrets.sh --from-file -' < 내.env
 #   scripts/ios-set-supabase-secrets.sh --check    # 들어 있는지만 확인 (값은 안 찍음, 없으면 종료 코드 1)
 #
 # xcconfig 에서는 // 가 주석이라 주소의 // 를 /$()/ 로 바꿔 적습니다.
@@ -24,6 +27,21 @@ fi
 if [[ "${1:-}" == "--from-env" ]]; then
   url="${SUPABASE_URL:-}"
   key="${SUPABASE_ANON_KEY:-}"
+elif [[ "${1:-}" == "--from-file" ]]; then
+  src="${2:-}"
+  [[ "$src" == "-" ]] && src=/dev/stdin
+  if [[ -z "$src" || ( "$src" != /dev/stdin && ! -f "$src" ) ]]; then
+    echo "읽을 파일이 없습니다." >&2
+    exit 1
+  fi
+  env_value() {
+    # 마지막으로 나온 줄의 값, 앞뒤 따옴표·공백 제거
+    grep -E "^\s*(export\s+)?(VITE_)?$1\s*=" <<<"$content" | tail -n 1 | sed -E 's/^[^=]*=\s*//; s/\s+$//; s/^["'"'"']//; s/["'"'"']$//'
+  }
+  content="$(cat "$src")"
+  url="$(env_value SUPABASE_URL)"
+  key="$(env_value SUPABASE_ANON_KEY)"
+  unset content
 else
   read -r -s -p "Supabase URL: " url; echo
   read -r -s -p "Supabase anon key: " key; echo
