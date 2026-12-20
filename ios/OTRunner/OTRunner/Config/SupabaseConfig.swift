@@ -24,15 +24,31 @@ enum SupabaseConfig {
             guard let u = URL(string: url), u.scheme?.hasPrefix("http") == true, u.host != nil else { return false }
             return !anonKey.isEmpty
         }
+
+        var normalized: Credentials {
+            Credentials(url: SupabaseConfig.normalizeURL(url), anonKey: anonKey.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
     }
 
     /// 지금 쓸 접속 정보 (없으면 nil)
     static func current() -> Credentials? {
-        if let saved = savedOnDevice(), saved.isValid { return saved }
+        if let saved = savedOnDevice(), saved.isValid { return saved.normalized }
         let fromPlist = Credentials(url: plistValue("SUPABASE_URL"), anonKey: plistValue("SUPABASE_ANON_KEY"))
-        if fromPlist.isValid { return fromPlist }
+        if fromPlist.isValid { return fromPlist.normalized }
         let fromCode = Credentials(url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY)
-        return fromCode.isValid ? fromCode : nil
+        return fromCode.isValid ? fromCode.normalized : nil
+    }
+
+    /// Project URL 은 `https://xxxx.supabase.co` 까지만 써야 함.
+    /// REST 주소(`.../rest/v1/`)를 넣으면 라이브러리가 `/rest/v1` 을 한 번 더 붙여
+    /// 「Invalid path specified in request URL」이 나므로 경로를 떼어 냄.
+    static func normalizeURL(_ raw: String) -> String {
+        let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var c = URLComponents(string: s), c.host != nil else { return s }
+        c.path = ""
+        c.query = nil
+        c.fragment = nil
+        return c.string ?? s
     }
 
     static var isConfigured: Bool { current() != nil }
@@ -44,10 +60,7 @@ enum SupabaseConfig {
     }
 
     static func saveToDevice(_ credentials: Credentials) {
-        let trimmed = Credentials(
-            url: credentials.url.trimmingCharacters(in: .whitespacesAndNewlines),
-            anonKey: credentials.anonKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        )
+        let trimmed = credentials.normalized
         if let data = try? JSONEncoder().encode(trimmed) {
             UserDefaults.standard.set(data, forKey: storageKey)
         }

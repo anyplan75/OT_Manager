@@ -57,7 +57,10 @@ from pathlib import Path
 path = Path(sys.argv[1])
 text = path.read_text() if path.exists() else ""
 lines = [l for l in text.splitlines() if not re.match(r"\s*SUPABASE_(URL|ANON_KEY)\s*=", l)]
-url = os.environ["SB_URL"].replace("//", "/$()/")
+from urllib.parse import urlsplit
+p = urlsplit(os.environ["SB_URL"])
+# .../rest/v1/ 같은 경로는 떼고 https://xxxx.supabase.co 까지만 저장
+url = f"{p.scheme}://{p.netloc}".replace("//", "/$()/")
 lines += [f"SUPABASE_URL = {url}", f"SUPABASE_ANON_KEY = {os.environ['SB_KEY']}"]
 path.write_text("\n".join(lines) + "\n")
 os.chmod(path, 0o600)

@@ -30,6 +30,21 @@ function clean(v: unknown): string {
   return typeof v === 'string' ? v.trim() : ''
 }
 
+/**
+ * Project URL 은 `https://xxxx.supabase.co` 까지만 써야 함.
+ * 대시보드의 REST 주소(`.../rest/v1/`)를 그대로 붙여 넣으면 라이브러리가 `/rest/v1` 을 한 번 더 붙여
+ * 「Invalid path specified in request URL」이 나므로 경로를 떼어 냄.
+ */
+export function normalizeSupabaseUrl(v: unknown): string {
+  const s = clean(v)
+  if (!s) return ''
+  try {
+    return new URL(s).origin
+  } catch {
+    return s.replace(/\/+$/, '')
+  }
+}
+
 function isComplete(c: Partial<SupabaseConfig> | null | undefined): c is SupabaseConfig {
   return Boolean(c && clean(c.url) && clean(c.anonKey))
 }
@@ -40,7 +55,7 @@ export function loadSavedConfig(): SupabaseConfig | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<SupabaseConfig>
     return isComplete(parsed)
-      ? { url: clean(parsed.url), anonKey: clean(parsed.anonKey) }
+      ? { url: normalizeSupabaseUrl(parsed.url), anonKey: clean(parsed.anonKey) }
       : null
   } catch {
     return null
@@ -50,7 +65,7 @@ export function loadSavedConfig(): SupabaseConfig | null {
 export function saveConfig(config: SupabaseConfig) {
   localStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify({ url: clean(config.url), anonKey: clean(config.anonKey) }),
+    JSON.stringify({ url: normalizeSupabaseUrl(config.url), anonKey: clean(config.anonKey) }),
   )
   resetClient()
 }
@@ -62,7 +77,7 @@ export function clearSavedConfig() {
 
 function viteEnvConfig(): SupabaseConfig | null {
   const c = {
-    url: clean(import.meta.env.VITE_SUPABASE_URL),
+    url: normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL),
     anonKey: clean(import.meta.env.VITE_SUPABASE_ANON_KEY),
   }
   return isComplete(c) ? c : null
@@ -79,7 +94,7 @@ function injectedEnvConfig(): SupabaseConfig | null {
     SUPABASE_ANON_KEY?: string
   }
   const c = {
-    url: clean(fromBuild?.url) || clean(w.SUPABASE_URL),
+    url: normalizeSupabaseUrl(fromBuild?.url) || normalizeSupabaseUrl(w.SUPABASE_URL),
     anonKey: clean(fromBuild?.anonKey) || clean(w.SUPABASE_ANON_KEY),
   }
   return isComplete(c) ? c : null
@@ -140,7 +155,7 @@ export function validateConfigInput(c: SupabaseConfig): string | null {
 /** 연결 확인: maps 테이블 1건 조회 시도 */
 export async function testConnection(c: SupabaseConfig): Promise<string | null> {
   try {
-    const temp = createClient(clean(c.url), clean(c.anonKey), {
+    const temp = createClient(normalizeSupabaseUrl(c.url), clean(c.anonKey), {
       auth: { persistSession: false },
     })
     const { error } = await temp.from('maps').select('id').limit(1)

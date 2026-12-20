@@ -13,7 +13,7 @@
 
 ```bash
 npm install          # 의존성 설치
-npm run dev          # 개발 서버 (http://localhost:5173)
+npm run dev          # 개발 서버 (http://localhost:5181)
 npm run build        # 프로덕션 빌드 (dist/)
 npm run preview      # 빌드 결과 미리보기
 ```
