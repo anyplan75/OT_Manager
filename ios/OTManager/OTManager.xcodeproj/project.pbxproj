@@ -19,6 +19,7 @@
 		50D99AA52E47F46DC045AED0 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		63827BBF3EF9E2B2F18AE102 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8E0DDD83B14A41F2372EF8C5 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
+		908A1909B8ED4EF5802DFB11 /* OTManager.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OTManager.entitlements; sourceTree = "<group>"; };
 		948525F42ED56DE04F500621 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		94D11FEBE284E8A3A980185B /* WebDist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WebDist; path = OTManager/WebDist; sourceTree = SOURCE_ROOT; };
 		D79853C80422E5A17ED06788 /* OTManager.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OTManager.xcconfig; sourceTree = "<group>"; };
@@ -64,6 +65,7 @@
 			children = (
 				63827BBF3EF9E2B2F18AE102 /* Assets.xcassets */,
 				948525F42ED56DE04F500621 /* Info.plist */,
+				908A1909B8ED4EF5802DFB11 /* OTManager.entitlements */,
 				50D99AA52E47F46DC045AED0 /* PrivacyInfo.xcprivacy */,
 				94D11FEBE284E8A3A980185B /* WebDist */,
 				311FB7848AF4C0F4414E9066 /* App */,
@@ -167,10 +169,13 @@
 			baseConfigurationReference = D79853C80422E5A17ED06788 /* OTManager.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = OTManager/OTManager.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OTManager/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -250,10 +255,13 @@
 			baseConfigurationReference = D79853C80422E5A17ED06788 /* OTManager.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = OTManager/OTManager.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OTManager/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
