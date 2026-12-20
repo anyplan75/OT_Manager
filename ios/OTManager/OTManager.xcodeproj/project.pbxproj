@@ -11,6 +11,7 @@
 		4049F9CC35A4FF2B94E1F125 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 50D99AA52E47F46DC045AED0 /* PrivacyInfo.xcprivacy */; };
 		5D54FCF619CEC12B8994661E /* OTManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BABD7351022E5515C9B31AC /* OTManagerApp.swift */; };
 		5FC1484B3A09E113E0897E8D /* WebDist in Resources */ = {isa = PBXBuildFile; fileRef = 94D11FEBE284E8A3A980185B /* WebDist */; };
+		8F1427AFFC0FA2F776623BF4 /* LocalWebSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07FA23E55A9C232C121C4EF /* LocalWebSchemeHandler.swift */; };
 		BD114CD160810C04756A4798 /* ControlWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DE34D4A6DF6B9FC6CF7C7E /* ControlWebView.swift */; };
 /* End PBXBuildFile section */
 
@@ -24,6 +25,7 @@
 		94D11FEBE284E8A3A980185B /* WebDist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WebDist; path = OTManager/WebDist; sourceTree = SOURCE_ROOT; };
 		D79853C80422E5A17ED06788 /* OTManager.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OTManager.xcconfig; sourceTree = "<group>"; };
 		D99C1AF394EB9C709A778F7B /* OTManager.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OTManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E07FA23E55A9C232C121C4EF /* LocalWebSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalWebSchemeHandler.swift; sourceTree = "<group>"; };
 		F7DE34D4A6DF6B9FC6CF7C7E /* ControlWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlWebView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -70,9 +72,18 @@
 				94D11FEBE284E8A3A980185B /* WebDist */,
 				311FB7848AF4C0F4414E9066 /* App */,
 				FB3C6EFBC6BBE30BA49B7812 /* Config */,
+				DBCB4D9805CDD1BB23FB45F2 /* Services */,
 				5EB2D7ECB7C14A3DA25459F7 /* Views */,
 			);
 			path = OTManager;
+			sourceTree = "<group>";
+		};
+		DBCB4D9805CDD1BB23FB45F2 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				E07FA23E55A9C232C121C4EF /* LocalWebSchemeHandler.swift */,
+			);
+			path = Services;
 			sourceTree = "<group>";
 		};
 		FB3C6EFBC6BBE30BA49B7812 /* Config */ = {
@@ -157,6 +168,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BD114CD160810C04756A4798 /* ControlWebView.swift in Sources */,
+				8F1427AFFC0FA2F776623BF4 /* LocalWebSchemeHandler.swift in Sources */,
 				5D54FCF619CEC12B8994661E /* OTManagerApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -172,7 +184,7 @@
 				CODE_SIGN_ENTITLEMENTS = OTManager/OTManager.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -258,7 +270,7 @@
 				CODE_SIGN_ENTITLEMENTS = OTManager/OTManager.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
