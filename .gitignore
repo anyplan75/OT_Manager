@@ -1,0 +1,48 @@
+# 의존성·빌드
+node_modules
+dist
+dist-ssr
+*.local
+
+# 로그
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 에디터·OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# 비밀·환경 변수 (절대 커밋하지 않음)
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+serviceAccount*.json
+
+# iOS (ios/OTRunner) — 비밀 xcconfig·개인 Xcode 설정·빌드 결과
+ios/**/Secrets.xcconfig
+xcuserdata/
+*.xcuserstate
+DerivedData/
+ios/**/build/
+
+# 임시
+*.tsbuildinfo
+.eslintcache
+
+# Electron 빌드 결과 (.dmg / .exe 는 커밋하지 않음)
+release/
+*.dmg
+*.exe
+*.blockmap
+
+# 실행 파일 보관함 (EXE/<기기>/) — 깃허브에 올리지 않음
+EXE/
+*.ipa
+*.xcarchive
