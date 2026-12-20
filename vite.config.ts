@@ -12,9 +12,19 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    // Electron에서 file:// 로 dist/index.html 을 열기 위해 상대 경로 사용
+    // Electron·WKWebView(localhost)에서 상대 경로로 열기
     base: './',
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      // WKWebView 커스텀 스킴/로컬에서 crossorigin 이 CORS로 막히는 경우 대비
+      {
+        name: 'ot-strip-crossorigin',
+        transformIndexHtml(html) {
+          return html.replace(/\s+crossorigin(?:="[^"]*")?/g, '')
+        },
+      },
+    ],
     define: {
       __OT_INJECTED_SUPABASE__: JSON.stringify(injected),
     },

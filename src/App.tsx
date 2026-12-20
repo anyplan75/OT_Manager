@@ -47,7 +47,7 @@ export default function App() {
   }, [reload, notify])
 
   return (
-    <div className="ot-app flex h-dvh w-full flex-col overflow-hidden bg-[var(--ot-bg)] text-[var(--ot-text)]">
+    <div className="ot-app flex h-full min-h-full w-full flex-col overflow-hidden bg-[var(--ot-bg)] text-[var(--ot-text)]">
       <Toolbar
         store={store}
         onGoGps={onGoGps}

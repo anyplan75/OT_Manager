@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap');
+/* Google Fonts 원격 @import 는 WKWebView에서 로딩을 막거나 실패할 수 있어 시스템 스택 사용 */
 @import 'tailwindcss';
 
 :root {
@@ -12,8 +12,8 @@
   --ot-accent: #3dd6c6;
   --ot-accent-2: #f0a202;
   --ot-danger: #ef4444;
-  --ot-font-display: 'Sora', sans-serif;
-  --ot-font-body: 'IBM Plex Sans', sans-serif;
+  --ot-font-display: 'Sora', 'Avenir Next', 'Segoe UI', sans-serif;
+  --ot-font-body: 'IBM Plex Sans', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
 }
 
 * {

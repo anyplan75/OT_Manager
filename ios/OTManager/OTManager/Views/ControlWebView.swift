@@ -4,9 +4,8 @@ import OSLog
 
 private let otLog = Logger(subsystem: "com.otmanager.control", category: "WebView")
 
-/// Vite 관제 UI(`WebDist/`)를 WKWebView로 띄웁니다.
-/// `file://` 대신 `otmanager://` 커스텀 스킴으로 서빙(ES module 로드 가능).
-/// Supabase 키는 Info.plist → `window.SUPABASE_*` 로 주입.
+/// Vite 관제 UI를 WKWebView로 띄웁니다.
+/// 우선 `http://127.0.0.1` 임베디드 서버(MapLibre·ESM 안정). 실패 시 `otmanager://` 폴백.
 struct ControlWebView: UIViewRepresentable {
   func makeCoordinator() -> Coordinator {
     Coordinator()
@@ -16,12 +15,14 @@ struct ControlWebView: UIViewRepresentable {
     let config = WKWebViewConfiguration()
     config.preferences.javaScriptCanOpenWindowsAutomatically = false
     config.defaultWebpagePreferences.allowsContentJavaScript = true
+    // MapLibre WebGL
+    if config.preferences.responds(to: Selector(("setElementFullscreenEnabled:"))) {
+      // no-op; keep defaults
+    }
 
     if let handler = LocalWebSchemeHandler() {
       config.setURLSchemeHandler(handler, forURLScheme: LocalWebSchemeHandler.scheme)
       context.coordinator.schemeHandler = handler
-    } else {
-      otLog.error("WebDist 폴더를 번들에서 찾지 못함")
     }
 
     let ucc = config.userContentController
@@ -43,7 +44,7 @@ struct ControlWebView: UIViewRepresentable {
     webView.navigationDelegate = context.coordinator
     webView.scrollView.bounces = false
     webView.isOpaque = true
-    webView.backgroundColor = UIColor(red: 0.027, green: 0.043, blue: 0.078, alpha: 1) // --ot-bg
+    webView.backgroundColor = UIColor(red: 0.027, green: 0.043, blue: 0.078, alpha: 1)
     #if targetEnvironment(macCatalyst)
     webView.allowsBackForwardNavigationGestures = true
     #endif
@@ -115,22 +116,43 @@ struct ControlWebView: UIViewRepresentable {
     var schemeHandler: LocalWebSchemeHandler?
 
     func loadBundledUI(into webView: WKWebView) {
-      guard schemeHandler != nil else {
-        webView.loadHTMLString(
-          """
-          <!doctype html><meta charset="utf-8">
-          <body style="font-family:-apple-system;padding:2rem;background:#070b14;color:#e8eef8">
-          <h1>OT Manager</h1>
-          <p>WebDist 가 앱 번들에 없습니다. control-sync-webdist 후 다시 Archive 하세요.</p>
-          </body>
-          """,
-          baseURL: nil
-        )
+      guard let webRoot = Bundle.main.url(forResource: "WebDist", withExtension: nil) else {
+        showMissingBundle(in: webView)
         return
       }
-      let url = LocalWebSchemeHandler.indexRequestURL
-      otLog.info("로드: \(url.absoluteString, privacy: .public)")
-      webView.load(URLRequest(url: url))
+
+      // 1) localhost 서버 (MapLibre·워커·타일에 가장 안전)
+      if let base = EmbeddedWebServer.shared.start(root: webRoot) {
+        let index = base.appendingPathComponent("index.html")
+        otLog.info("로드(localhost): \(index.absoluteString, privacy: .public)")
+        NSLog("[OTManager] load %@", index.absoluteString)
+        webView.load(URLRequest(url: index))
+        return
+      }
+
+      // 2) 커스텀 스킴 폴백
+      if schemeHandler != nil {
+        let url = LocalWebSchemeHandler.indexRequestURL
+        otLog.warning("localhost 실패 — 스킴 폴백 \(url.absoluteString, privacy: .public)")
+        NSLog("[OTManager] fallback scheme %@", url.absoluteString)
+        webView.load(URLRequest(url: url))
+        return
+      }
+
+      showMissingBundle(in: webView)
+    }
+
+    private func showMissingBundle(in webView: WKWebView) {
+      webView.loadHTMLString(
+        """
+        <!doctype html><meta charset="utf-8">
+        <body style="font-family:-apple-system;padding:2rem;background:#070b14;color:#e8eef8">
+        <h1>OT Manager</h1>
+        <p>WebDist 가 없거나 로컬 서버를 시작하지 못했습니다.</p>
+        </body>
+        """,
+        baseURL: nil
+      )
     }
 
     func userContentController(
@@ -138,10 +160,7 @@ struct ControlWebView: UIViewRepresentable {
       didReceive message: WKScriptMessage
     ) {
       guard message.name == "otConsole" else { return }
-      guard let body = message.body as? [String: Any] else {
-        otLog.debug("console: \(String(describing: message.body), privacy: .public)")
-        return
-      }
+      guard let body = message.body as? [String: Any] else { return }
       let level = (body["level"] as? String) ?? "log"
       let text = (body["message"] as? String) ?? ""
       switch level {
@@ -149,29 +168,46 @@ struct ControlWebView: UIViewRepresentable {
       case "warn": otLog.warning("JS: \(text, privacy: .public)")
       default: otLog.info("JS: \(text, privacy: .public)")
       }
-      // 기기 콘솔(Console.app)에서도 보이게
       NSLog("[OTManager JS %@] %@", level, text)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-      otLog.error("navigation fail: \(error.localizedDescription, privacy: .public)")
       NSLog("[OTManager] navigation fail: %@", error.localizedDescription)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-      otLog.error("provisional fail: \(error.localizedDescription, privacy: .public)")
       NSLog("[OTManager] provisional fail: %@", error.localizedDescription)
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-      otLog.info("navigation finish: \(webView.url?.absoluteString ?? "-", privacy: .public)")
-      // root 가 비었으면 JS 미실행 감지
-      webView.evaluateJavaScript("document.getElementById('root')?.childElementCount ?? -1") { result, error in
+      NSLog("[OTManager] navigation finish: %@", webView.url?.absoluteString ?? "-")
+      let js = """
+      (function(){
+        var root = document.getElementById('root');
+        var kids = root ? root.childElementCount : -1;
+        var app = document.querySelector('.ot-app');
+        var canvas = document.querySelector('canvas.maplibregl-canvas, .maplibregl-canvas');
+        var gl = false;
+        try {
+          var c = document.createElement('canvas');
+          gl = !!(c.getContext('webgl2') || c.getContext('webgl'));
+        } catch (e) {}
+        return JSON.stringify({
+          url: location.href,
+          kids: kids,
+          hasApp: !!app,
+          hasCanvas: !!canvas,
+          webgl: gl,
+          bg: getComputedStyle(document.body).backgroundColor
+        });
+      })();
+      """
+      webView.evaluateJavaScript(js) { result, error in
         if let error {
-          NSLog("[OTManager] root check error: %@", error.localizedDescription)
+          NSLog("[OTManager] diag error: %@", error.localizedDescription)
           return
         }
-        NSLog("[OTManager] #root children: %@", String(describing: result))
+        NSLog("[OTManager] diag: %@", String(describing: result))
       }
     }
 
@@ -185,12 +221,12 @@ struct ControlWebView: UIViewRepresentable {
         return
       }
       let scheme = url.scheme?.lowercased() ?? ""
-      if scheme == LocalWebSchemeHandler.scheme || url.isFileURL || scheme == "about" || scheme == "blob" {
-        decisionHandler(.allow)
-        return
-      }
-      if scheme == "http" || scheme == "https" {
-        if navigationAction.navigationType == .linkActivated {
+      if scheme == "http" || scheme == "https"
+        || scheme == LocalWebSchemeHandler.scheme
+        || url.isFileURL || scheme == "about" || scheme == "blob" {
+        if (scheme == "http" || scheme == "https")
+          && navigationAction.navigationType == .linkActivated
+          && url.host != "127.0.0.1" && url.host != "localhost" {
           UIApplication.shared.open(url)
           decisionHandler(.cancel)
           return
