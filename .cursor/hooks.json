@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/deny-deploy.sh",
+        "failClosed": true,
+        "matcher": "ios-testflight-upload\\.sh|control-testflight-upload\\.sh|control-ensure-asc-app\\.sh|\\baltool\\b|\\bnotarytool\\b|\\bfastlane\\b|assembleRelease|bundleRelease|\\belectron-builder\\b|npm run build:(mac|win)|xcodebuild(\\s+.*)?\\s+archive\\b|-exportArchive\\b|\\biTMSTransporter\\b|\\bTransporter\\b"
+      }
+    ]
+  }
+}
