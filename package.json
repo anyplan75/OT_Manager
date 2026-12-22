@@ -1,0 +1,96 @@
+{
+  "name": "ot-manager",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OT Manager — 오리엔티어링 지도·등고선 관제 앱",
+  "author": "OT Manager",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --port 5181",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "electron:dev": "concurrently -k -n vite,electron -c cyan,magenta \"vite --host 127.0.0.1 --port 5181 --strictPort\" \"wait-on tcp:127.0.0.1:5181 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5181 electron .\"",
+    "electron:preview": "npm run build && electron .",
+    "build:mac": "npm run build && electron-builder --mac dmg",
+    "build:win": "npm run build && electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.otmanager.control",
+    "productName": "OT Manager",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "dmg": {
+      "artifactName": "OT-Manager-${version}-${arch}.dmg"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "OT-Manager-Setup-${version}.exe"
+    }
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "@turf/turf": "^7.2.0",
+    "lucide-react": "^0.511.0",
+    "maplibre-gl": "^5.6.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "terra-draw": "^1.14.0",
+    "terra-draw-maplibre-gl-adapter": "^1.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "tailwindcss": "^4.1.7",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vite": "^6.3.5",
+    "wait-on": "^9.5.1"
+  }
+}
