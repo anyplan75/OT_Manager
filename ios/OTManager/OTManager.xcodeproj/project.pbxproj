@@ -1,0 +1,386 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		22905FE4E825581B5ABD81F0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 63827BBF3EF9E2B2F18AE102 /* Assets.xcassets */; };
+		2DC8BE88382F74102E24FD3E /* EmbeddedWebServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC6E860DE5AC5CA02FEA1AD4 /* EmbeddedWebServer.swift */; };
+		4049F9CC35A4FF2B94E1F125 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 50D99AA52E47F46DC045AED0 /* PrivacyInfo.xcprivacy */; };
+		5D54FCF619CEC12B8994661E /* OTManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BABD7351022E5515C9B31AC /* OTManagerApp.swift */; };
+		5FC1484B3A09E113E0897E8D /* WebDist in Resources */ = {isa = PBXBuildFile; fileRef = 94D11FEBE284E8A3A980185B /* WebDist */; };
+		8F1427AFFC0FA2F776623BF4 /* LocalWebSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07FA23E55A9C232C121C4EF /* LocalWebSchemeHandler.swift */; };
+		BD114CD160810C04756A4798 /* ControlWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DE34D4A6DF6B9FC6CF7C7E /* ControlWebView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2BABD7351022E5515C9B31AC /* OTManagerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OTManagerApp.swift; sourceTree = "<group>"; };
+		50D99AA52E47F46DC045AED0 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		63827BBF3EF9E2B2F18AE102 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8E0DDD83B14A41F2372EF8C5 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
+		908A1909B8ED4EF5802DFB11 /* OTManager.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OTManager.entitlements; sourceTree = "<group>"; };
+		948525F42ED56DE04F500621 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		94D11FEBE284E8A3A980185B /* WebDist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WebDist; path = OTManager/WebDist; sourceTree = SOURCE_ROOT; };
+		AC6E860DE5AC5CA02FEA1AD4 /* EmbeddedWebServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddedWebServer.swift; sourceTree = "<group>"; };
+		D79853C80422E5A17ED06788 /* OTManager.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OTManager.xcconfig; sourceTree = "<group>"; };
+		D99C1AF394EB9C709A778F7B /* OTManager.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OTManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E07FA23E55A9C232C121C4EF /* LocalWebSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalWebSchemeHandler.swift; sourceTree = "<group>"; };
+		F7DE34D4A6DF6B9FC6CF7C7E /* ControlWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlWebView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		311FB7848AF4C0F4414E9066 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				2BABD7351022E5515C9B31AC /* OTManagerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		5EB2D7ECB7C14A3DA25459F7 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F7DE34D4A6DF6B9FC6CF7C7E /* ControlWebView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		821B0958D362943F38156EEE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D99C1AF394EB9C709A778F7B /* OTManager.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8E8617D499471535BE9214A2 = {
+			isa = PBXGroup;
+			children = (
+				CB16788861B58C7644700E37 /* OTManager */,
+				821B0958D362943F38156EEE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CB16788861B58C7644700E37 /* OTManager */ = {
+			isa = PBXGroup;
+			children = (
+				63827BBF3EF9E2B2F18AE102 /* Assets.xcassets */,
+				948525F42ED56DE04F500621 /* Info.plist */,
+				908A1909B8ED4EF5802DFB11 /* OTManager.entitlements */,
+				50D99AA52E47F46DC045AED0 /* PrivacyInfo.xcprivacy */,
+				94D11FEBE284E8A3A980185B /* WebDist */,
+				311FB7848AF4C0F4414E9066 /* App */,
+				FB3C6EFBC6BBE30BA49B7812 /* Config */,
+				DBCB4D9805CDD1BB23FB45F2 /* Services */,
+				5EB2D7ECB7C14A3DA25459F7 /* Views */,
+			);
+			path = OTManager;
+			sourceTree = "<group>";
+		};
+		DBCB4D9805CDD1BB23FB45F2 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				AC6E860DE5AC5CA02FEA1AD4 /* EmbeddedWebServer.swift */,
+				E07FA23E55A9C232C121C4EF /* LocalWebSchemeHandler.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		FB3C6EFBC6BBE30BA49B7812 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				D79853C80422E5A17ED06788 /* OTManager.xcconfig */,
+				8E0DDD83B14A41F2372EF8C5 /* Secrets.example.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		DE9836A834A055734E121D2B /* OTManager */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4028CF6694A5960E3DBD99D3 /* Build configuration list for PBXNativeTarget "OTManager" */;
+			buildPhases = (
+				2250579A16A215FCDB9018C3 /* Sources */,
+				6A84220CD493C7FAF87716C5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OTManager;
+			packageProductDependencies = (
+			);
+			productName = OTManager;
+			productReference = D99C1AF394EB9C709A778F7B /* OTManager.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AAC81A7F82C41BB1D0D79FF8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					DE9836A834A055734E121D2B = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 601DB996FE5FB3D56B7F6046 /* Build configuration list for PBXProject "OTManager" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8E8617D499471535BE9214A2;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 821B0958D362943F38156EEE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DE9836A834A055734E121D2B /* OTManager */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6A84220CD493C7FAF87716C5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22905FE4E825581B5ABD81F0 /* Assets.xcassets in Resources */,
+				4049F9CC35A4FF2B94E1F125 /* PrivacyInfo.xcprivacy in Resources */,
+				5FC1484B3A09E113E0897E8D /* WebDist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2250579A16A215FCDB9018C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD114CD160810C04756A4798 /* ControlWebView.swift in Sources */,
+				2DC8BE88382F74102E24FD3E /* EmbeddedWebServer.swift in Sources */,
+				8F1427AFFC0FA2F776623BF4 /* LocalWebSchemeHandler.swift in Sources */,
+				5D54FCF619CEC12B8994661E /* OTManagerApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		479E021AA1705F3E31B9E5D8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D79853C80422E5A17ED06788 /* OTManager.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = OTManager/OTManager.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OTManager/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.otmanager.control;
+				PRODUCT_NAME = OTManager;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPAD = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		D0D32638C0C436ABEF929A0D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		DF25866FA8E89F1F5B44A5F4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D79853C80422E5A17ED06788 /* OTManager.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = OTManager/OTManager.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OTManager/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.otmanager.control;
+				PRODUCT_NAME = OTManager;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPAD = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		E96CFBBFC4DED106EFA764DF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4028CF6694A5960E3DBD99D3 /* Build configuration list for PBXNativeTarget "OTManager" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DF25866FA8E89F1F5B44A5F4 /* Debug */,
+				479E021AA1705F3E31B9E5D8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		601DB996FE5FB3D56B7F6046 /* Build configuration list for PBXProject "OTManager" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E96CFBBFC4DED106EFA764DF /* Debug */,
+				D0D32638C0C436ABEF929A0D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AAC81A7F82C41BB1D0D79FF8 /* Project object */;
+}

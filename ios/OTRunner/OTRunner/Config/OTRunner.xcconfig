@@ -1,0 +1,11 @@
+// OTRunner 공통 빌드 설정
+// 실제 Supabase 값은 이 파일에 쓰지 않습니다.
+// 같은 폴더에 Secrets.xcconfig(깃허브 업로드 차단됨)를 만들면 아래 빈 값을 덮어씁니다.
+// 만드는 법: Secrets.example.xcconfig 를 복사해 Secrets.xcconfig 로 이름을 바꾸고 값을 채웁니다.
+
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+
+// 서명 팀(Team ID)도 기기마다 다르므로 Secrets.xcconfig 에 DEVELOPMENT_TEAM = XXXXXXXXXX 로 적어도 됩니다.
+
+#include? "Secrets.xcconfig"

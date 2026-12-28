@@ -1,0 +1,189 @@
+/* Google Fonts 원격 @import 는 WKWebView에서 로딩을 막거나 실패할 수 있어 시스템 스택 사용 */
+@import 'tailwindcss';
+
+:root {
+  /* 어두운 관제실 — 청록·호박 액센트 (보라 테마 회피) */
+  --ot-bg: #070b14;
+  --ot-panel: #0e1624;
+  --ot-panel-2: #121c2e;
+  --ot-border: #243044;
+  --ot-text: #e8eef8;
+  --ot-muted: #8b9bb4;
+  --ot-accent: #3dd6c6;
+  --ot-accent-2: #f0a202;
+  --ot-danger: #ef4444;
+  --ot-font-display: 'Sora', 'Avenir Next', 'Segoe UI', sans-serif;
+  --ot-font-body: 'IBM Plex Sans', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--ot-font-body);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(61, 214, 198, 0.08), transparent 50%),
+    radial-gradient(900px 500px at 100% 0%, rgba(240, 162, 2, 0.06), transparent 45%),
+    var(--ot-bg);
+  color: var(--ot-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--ot-border);
+  background: var(--ot-panel-2);
+  color: var(--ot-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.ot-btn:hover {
+  border-color: #35506e;
+  background: #172338;
+}
+
+.ot-btn:active {
+  transform: scale(0.98);
+}
+
+.ot-btn-active {
+  border-color: color-mix(in srgb, var(--ot-accent) 55%, var(--ot-border));
+  background: color-mix(in srgb, var(--ot-accent) 16%, var(--ot-panel-2));
+  color: var(--ot-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ot-accent) 25%, transparent);
+}
+
+.ot-btn-danger {
+  border-color: color-mix(in srgb, var(--ot-danger) 40%, var(--ot-border));
+  color: #fecaca;
+}
+
+.ot-btn-danger:hover {
+  background: color-mix(in srgb, var(--ot-danger) 18%, var(--ot-panel-2));
+}
+
+.ot-btn-warn {
+  border-color: color-mix(in srgb, var(--ot-accent-2) 60%, var(--ot-border));
+  color: var(--ot-accent-2);
+}
+
+.ot-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ot-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ot-text);
+  cursor: pointer;
+}
+
+.ot-icon-btn:hover {
+  border-color: var(--ot-border);
+  background: var(--ot-panel-2);
+}
+
+.ot-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--ot-border);
+  background: #0a1220;
+  color: var(--ot-text);
+  font-size: 0.875rem;
+}
+
+.ot-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--ot-accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.ot-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ot-muted);
+}
+
+.ot-range {
+  accent-color: var(--ot-accent);
+  height: 1.5rem;
+}
+
+.ot-chip {
+  min-height: 36px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--ot-border);
+  background: transparent;
+  color: var(--ot-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.ot-chip-on {
+  color: var(--ot-accent);
+  border-color: color-mix(in srgb, var(--ot-accent) 50%, var(--ot-border));
+  background: color-mix(in srgb, var(--ot-accent) 12%, transparent);
+}
+
+.ot-panel-toggle {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 0.75rem;
+  border: 1px solid var(--ot-border);
+  background: var(--ot-panel);
+  color: var(--ot-accent);
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.ot-toolbar {
+  backdrop-filter: blur(8px);
+}
+
+/* MapLibre 컨트롤을 어두운 UI에 맞춤 */
+.maplibregl-ctrl-group {
+  background: var(--ot-panel) !important;
+  border: 1px solid var(--ot-border) !important;
+}
+
+.maplibregl-ctrl-group button {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(14, 22, 36, 0.75) !important;
+  color: var(--ot-muted) !important;
+}
