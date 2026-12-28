@@ -23,6 +23,9 @@ pnpm-debug.log*
 secrets/
 *.pem
 *.key
+*.p8
+*.p12
+*.keychain-db
 serviceAccount*.json
 
 # iOS (ios/OTRunner · ios/OTManager) — 비밀 xcconfig·개인 Xcode 설정·빌드 결과
