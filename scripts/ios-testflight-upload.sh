@@ -10,6 +10,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+# shellcheck source=scripts/lib/signing-keychain.sh
+source "$ROOT/scripts/lib/signing-keychain.sh"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
 IOS_DIR="$ROOT/ios/OTRunner"
@@ -82,10 +84,9 @@ text=re.sub(r"(ASC_(KEY|ISSUER)_ID=)\S+",r"\1[redacted]",text)
 sys.stdout.write(text)'
 }
 
-# 서명 키체인이 잠겨 있으면 SIGNING_KEYCHAIN_PASS 를 넣고 실행 (맥미니 공용 서명 도우미)
-SIGNING_UNLOCK="${HOME}/.appstoreconnect/signing/unlock.sh"
-if [[ -x "$SIGNING_UNLOCK" && -n "${SIGNING_KEYCHAIN_PASS:-}" ]]; then
-  "$SIGNING_UNLOCK" >/dev/null || echo "서명 키체인 잠금 해제 실패 — 그대로 진행" >&2
+# 서명 키체인이 잠겨 있으면 SIGNING_KEYCHAIN_PASS 를 실행하는 줄에 붙여 넣고 실행 (export 하지 않음)
+if signing_keychain_has_pass; then
+  signing_keychain_open
 fi
 
 BUILD_ARGS=()
