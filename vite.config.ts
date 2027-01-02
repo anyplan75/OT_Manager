@@ -14,6 +14,11 @@ export default defineConfig(({ mode }) => {
   return {
     // Electron·WKWebView(localhost)에서 상대 경로로 열기
     base: './',
+    // 관제 앱 개발 서버. OT Manager 대역 43900–43999, 개발 포트 43930
+    server: {
+      port: 43930,
+      strictPort: true,
+    },
     plugins: [
       react(),
       tailwindcss(),
